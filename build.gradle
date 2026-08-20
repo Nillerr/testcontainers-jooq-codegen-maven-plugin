@@ -1,0 +1,114 @@
+plugins {
+    id 'java-gradle-plugin'
+    id 'maven-publish'
+    id 'com.diffplug.spotless' version '6.22.0'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+wrapper {
+    gradleVersion = '8.4'
+    distributionType = Wrapper.DistributionType.ALL
+}
+
+group = 'org.testcontainers'
+version = '0.0.4'
+description = 'jOOQ code generator using Testcontainers'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+    withSourcesJar()
+    withJavadocJar()
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.jooq:jooq-codegen:3.18.3'
+    implementation 'org.testcontainers:testcontainers:1.19.1'
+    implementation 'org.testcontainers:jdbc:1.19.1'
+    implementation 'org.testcontainers:postgresql:1.19.1'
+    implementation 'org.testcontainers:mysql:1.19.1'
+    implementation 'org.testcontainers:mariadb:1.19.1'
+    implementation 'org.flywaydb:flyway-core:9.16.3'
+    implementation 'org.flywaydb:flyway-mysql:9.16.3'
+    implementation 'org.liquibase:liquibase-core:4.22.0'
+    implementation 'com.google.guava:guava:31.1-jre'
+    implementation 'org.projectlombok:lombok:1.18.26'
+    implementation 'org.apache.maven:maven-plugin-api:3.9.0'
+    implementation 'org.apache.maven.plugin-tools:maven-plugin-annotations:3.8.1'
+
+    compileOnly 'org.postgresql:postgresql:42.6.0'
+    compileOnly 'com.mysql:mysql-connector-j:8.0.32'
+    compileOnly 'org.mariadb.jdbc:mariadb-java-client:3.1.2'
+
+    // Gradle API for plugin development
+    implementation gradleApi()
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.3'
+    testImplementation 'org.assertj:assertj-core:3.24.2'
+    testImplementation 'org.junit.vintage:junit-vintage-engine:5.9.3'
+}
+
+gradlePlugin {
+    plugins {
+        testcontainersJooqCodegen {
+            id = 'org.testcontainers.jooq-codegen'
+            implementationClass = 'org.testcontainers.jooq.codegen.GradlePlugin'
+            displayName = 'Testcontainers jOOQ Code Generator'
+            description = 'jOOQ code generator using Testcontainers'
+        }
+    }
+}
+
+spotless {
+    java {
+        importOrder()
+        removeUnusedImports()
+        palantirJavaFormat('2.30.0')
+        formatAnnotations()
+    }
+}
+
+test {
+    useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            pom {
+                name = 'testcontainers-jooq-codegen-gradle-plugin'
+                description = 'jOOQ code generator using Testcontainers'
+                url = 'https://github.com/testcontainers/testcontainers-jooq-codegen-gradle-plugin'
+                licenses {
+                    license {
+                        name = 'The Apache Software License, Version 2.0'
+                        url = 'http://www.apache.org/licenses/LICENSE-2.0.txt'
+                        distribution = 'repo'
+                    }
+                }
+                developers {
+                    developer {
+                        id = 'author'
+                        name = 'K Siva Prasad Reddy'
+                        email = 'sivaprasadreddy.k@gmail.com'
+                    }
+                    developer {
+                        id = 'contributor'
+                        name = 'Roman Oborin'
+                        email = 'deadok68@gmail.com'
+                    }
+                }
+                scm {
+                    connection = 'scm:git:https://github.com/testcontainers/testcontainers-jooq-codegen-gradle-plugin.git'
+                    developerConnection = 'scm:git:https://github.com/testcontainers/testcontainers-jooq-codegen-gradle-plugin.git'
+                    url = 'https://github.com/testcontainers/testcontainers-jooq-codegen-gradle-plugin'
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,48 @@
+plugins {
+    id 'java'
+    id 'org.testcontainers.jooq-codegen' version '0.0.4'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.jooq:jooq:3.18.3'
+    implementation 'org.postgresql:postgresql:42.6.0'
+    
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.3'
+}
+
+testcontainersJooqCodegen {
+    database {
+        type = 'POSTGRES'
+        containerImage = 'postgres:15.2-alpine'
+        username = 'postgres'
+        password = 'postgres'
+        databaseName = 'postgres'
+    }
+    
+    jooq {
+        generator {
+            database {
+                name = 'org.jooq.meta.postgres.PostgresDatabase'
+                includes = '.*'
+                excludes = ''
+                inputSchema = 'public'
+            }
+            target {
+                packageName = 'org.testcontainers.jooq.codegen.example'
+                directory = "${project.buildDir}/generated-src/jooq"
+            }
+        }
+    }
+    
+    flyway {
+        locations = ['classpath:db/migration/postgres']
+    }
+}
+
+test {
+    useJUnitPlatform()
+}
